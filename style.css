@@ -18,6 +18,15 @@
     --green-600: #2d8a2d;
     --green-700: #1f6b1f;
 
+    --sip-50: #fdf6ee;
+    --sip-100: #faecd8;
+    --sip-200: #f2d5a8;
+    --sip-300: #e6b870;
+    --sip-400: #d4973a;
+    --sip-500: #b87a2e;
+    --sip-600: #9c6324;
+    --sip-700: #7a4d1c;
+
     --red-50: #fef2f2;
     --red-500: #dc4545;
 
@@ -551,6 +560,228 @@ select:focus {
 .chef-tip strong {
     display: block;
     margin-bottom: 0.25rem;
+}
+
+/* Drinks Section */
+.drinks-section {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 2px solid var(--sip-200);
+    text-align: center;
+}
+
+.drinks-section h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+    color: var(--sip-600);
+    margin-bottom: 0.25rem;
+}
+
+.drinks-section .subtitle {
+    color: var(--gray-500);
+}
+
+.drinks-section .input-wrapper {
+    border-color: var(--sip-200);
+}
+
+.drinks-section textarea:focus {
+    border-color: var(--sip-400);
+    box-shadow: 0 0 0 3px rgba(212, 151, 58, 0.15);
+}
+
+.section-header-row {
+    margin-bottom: 1.5rem;
+}
+
+.drink-tag {
+    background: var(--sip-50);
+    border: 1px solid var(--sip-200);
+    border-radius: 20px;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+    color: var(--sip-600);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all var(--transition);
+}
+
+.drink-tag:hover {
+    background: var(--sip-100);
+    border-color: var(--sip-300);
+}
+
+.drink-tag-signature {
+    background: linear-gradient(135deg, var(--warm-100), var(--sip-100));
+    border-color: var(--warm-400);
+    color: var(--warm-700);
+    font-weight: 600;
+}
+
+.drink-tag-signature:hover {
+    background: linear-gradient(135deg, var(--warm-200), var(--sip-200));
+    border-color: var(--warm-500);
+}
+
+.btn-drinks {
+    background: var(--sip-500);
+}
+
+.btn-drinks:hover {
+    background: var(--sip-600);
+}
+
+.loader-drinks {
+    border-color: var(--sip-200);
+    border-top-color: var(--sip-500);
+}
+
+.drink-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    border: 1px solid var(--sip-200);
+    cursor: pointer;
+    transition: all var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.drink-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--sip-300), var(--sip-500));
+    opacity: 0;
+    transition: opacity var(--transition);
+}
+
+.drink-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+    border-color: var(--sip-300);
+}
+
+.drink-card:hover::before {
+    opacity: 1;
+}
+
+.drink-card .emoji {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.drink-card h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: 0.35rem;
+}
+
+.drink-card .description {
+    font-size: 0.85rem;
+    color: var(--gray-500);
+    margin-bottom: 0.75rem;
+    line-height: 1.5;
+}
+
+.drink-meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.78rem;
+    color: var(--sip-400);
+}
+
+.drink-meta span {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.drink-detail .meta-badge {
+    background: var(--sip-50);
+    border-color: var(--sip-200);
+    color: var(--sip-600);
+}
+
+.drink-detail .ingredients-list {
+    border-color: var(--sip-200);
+}
+
+.drink-detail .ingredients-list li::before {
+    color: var(--sip-400);
+}
+
+.drink-detail .instructions-list {
+    border-color: var(--sip-200);
+}
+
+.drink-detail .instructions-list li::marker {
+    color: var(--sip-500);
+}
+
+.drink-detail .chef-tip {
+    background: var(--sip-50);
+    border-color: var(--sip-200);
+    color: var(--sip-700);
+}
+
+.strength-badge {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.strength-light { background: #e8f5e9; color: #2e7d32; }
+.strength-medium { background: #fff3e0; color: #e65100; }
+.strength-strong { background: #fce4ec; color: #c62828; }
+.strength-none { background: var(--green-50); color: var(--green-600); }
+.strength-signature { background: var(--warm-100); color: var(--warm-700); }
+
+.signature-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--warm-500), var(--sip-500));
+    color: white;
+    font-size: 0.6rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+}
+
+.drink-card.signature-card {
+    border-color: var(--warm-400);
+    background: linear-gradient(135deg, white, var(--sip-50));
+}
+
+.drink-card.signature-card::before {
+    background: linear-gradient(90deg, var(--warm-400), var(--sip-500), var(--warm-400));
+    opacity: 1;
+}
+
+.pairing-suggestion {
+    background: linear-gradient(135deg, var(--warm-50), var(--sip-50));
+    border: 1px dashed var(--sip-300);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--gray-600);
+}
+
+.pairing-suggestion strong {
+    color: var(--sip-600);
 }
 
 /* Meal Planner */

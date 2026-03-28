@@ -1,6 +1,11 @@
 // Sip & Claude: AI Meal Planner
 // Supports both mock data (default) and live Claude API
 
+// Fallback if config.js is missing (it's gitignored)
+if (typeof ANTHROPIC_API_KEY === 'undefined') {
+    window.ANTHROPIC_API_KEY = 'your-api-key-here';
+}
+
 // ─── State ───────────────────────────────────────────────────────────
 let useMockData = true;
 let currentRecipes = [];
@@ -371,15 +376,494 @@ const MOCK_RECIPES = [
     }
 ];
 
+// ─── Mock Drink Database ─────────────────────────────────────────────
+const MOCK_DRINKS = [
+    // ── Sip & Claude Signature Drinks ──
+    {
+        id: 201,
+        name: "The Claudtini",
+        emoji: "\ud83c\udf78",
+        description: "Stirred with artificial intelligence. Shaken by the results.",
+        time: "5 min",
+        servings: 1,
+        strength: "signature",
+        type: "cocktail",
+        spirit: "vodka",
+        isSignature: true,
+        matchIngredients: ["vodka", "gin", "vermouth", "olive", "lemon", "martini"],
+        ingredients: [
+            "2 oz premium vodka (or London dry gin)",
+            "0.5 oz dry vermouth",
+            "Dash of orange bitters",
+            "Lemon twist or olive for garnish",
+            "Ice for stirring"
+        ],
+        instructions: [
+            "Add vodka, dry vermouth, and a dash of orange bitters to a mixing glass filled with ice.",
+            "Stir (never shake) for 30 seconds until ice cold. A proper Claudtini is precise.",
+            "Strain into a chilled coupe or martini glass.",
+            "Express a lemon twist over the surface and drop it in. Or go with an olive if you're feeling classic.",
+            "Sip slowly. Let the intelligence settle in."
+        ],
+        tip: "The Claudtini is all about precision and clarity, just like good code. Stirring (not shaking) keeps it silky smooth with no air bubbles.",
+        pairsWith: "Creamy Tuscan Pasta"
+    },
+    {
+        id: 202,
+        name: "Code on the Rocks",
+        emoji: "\ud83e\udd43",
+        description: "Bourbon, no bugs. Ships clean. Compiles on the first pour.",
+        time: "3 min",
+        servings: 1,
+        strength: "signature",
+        type: "cocktail",
+        spirit: "bourbon",
+        isSignature: true,
+        matchIngredients: ["bourbon", "whiskey", "maple", "bitters", "orange", "cherry"],
+        ingredients: [
+            "2.5 oz bourbon",
+            "0.5 oz pure maple syrup",
+            "2 dashes Angostura bitters",
+            "1 dash black walnut bitters (optional)",
+            "Orange peel",
+            "Luxardo cherry"
+        ],
+        instructions: [
+            "Add maple syrup and bitters to a rocks glass. Stir to combine.",
+            "Add one large ice cube.",
+            "Pour bourbon over the ice.",
+            "Stir slowly for 15-20 seconds.",
+            "Express an orange peel over the glass, then drop it in.",
+            "Add a Luxardo cherry. Zero bugs. Ships clean."
+        ],
+        tip: "Maple syrup instead of simple syrup gives this a warm, smoky depth that pairs perfectly with good bourbon. Like deploying on a Friday and it just works.",
+        pairsWith: "Classic Smash Burgers"
+    },
+    {
+        id: 203,
+        name: "Antropical Punch",
+        emoji: "\ud83c\udf79",
+        description: "Fruity. Bold. Trained on a million tropical flavors.",
+        time: "5 min",
+        servings: 2,
+        strength: "signature",
+        type: "cocktail",
+        spirit: "rum",
+        isSignature: true,
+        matchIngredients: ["rum", "pineapple", "passion fruit", "mango", "lime", "grenadine", "tropical"],
+        ingredients: [
+            "2 oz white rum",
+            "1 oz dark rum (floated)",
+            "2 oz pineapple juice",
+            "1 oz passion fruit puree (or mango)",
+            "0.75 oz fresh lime juice",
+            "0.5 oz grenadine",
+            "Dash of Angostura bitters",
+            "Pineapple wedge, cherry, and mint for garnish"
+        ],
+        instructions: [
+            "Combine white rum, pineapple juice, passion fruit puree, lime juice, and grenadine in a shaker with ice.",
+            "Shake vigorously for 15 seconds.",
+            "Strain into a tall glass filled with crushed ice.",
+            "Float the dark rum on top by pouring slowly over the back of a spoon.",
+            "Add a dash of Angostura bitters on the foam.",
+            "Garnish with a pineapple wedge, cherry, and a mint sprig. Go bold."
+        ],
+        tip: "The dark rum float creates that sunset gradient. Don't stir it in \u2014 let the layers tell a story. Trained on a million tropical flavors, indeed.",
+        pairsWith: "Thai Coconut Curry Soup"
+    },
+    {
+        id: 204,
+        name: "The Cowork Colada",
+        emoji: "\ud83e\udd65",
+        description: "Creamy, collaborative. Best enjoyed with open laptops and good WiFi.",
+        time: "5 min",
+        servings: 1,
+        strength: "signature",
+        type: "frozen",
+        spirit: "rum",
+        isSignature: true,
+        matchIngredients: ["rum", "coconut", "pineapple", "cream", "espresso", "coffee", "colada"],
+        ingredients: [
+            "1.5 oz coconut rum",
+            "0.5 oz espresso (or cold brew concentrate)",
+            "2 oz cream of coconut",
+            "2 oz pineapple juice",
+            "1 cup ice",
+            "Toasted coconut flakes for garnish",
+            "Pineapple wedge"
+        ],
+        instructions: [
+            "Add coconut rum, espresso, cream of coconut, pineapple juice, and ice to a blender.",
+            "Blend until smooth and creamy.",
+            "Pour into a glass rimmed with toasted coconut flakes.",
+            "Garnish with a pineapple wedge.",
+            "Open your laptop, connect to WiFi, and collaborate."
+        ],
+        tip: "The espresso is the secret weapon here \u2014 it cuts through the coconut sweetness and keeps you sharp for your next commit. Productivity in a glass.",
+        pairsWith: "One-Pan Garlic Butter Chicken & Rice"
+    },
+    // ── Classic Cocktails ──
+    {
+        id: 101,
+        name: "Classic Margarita",
+        emoji: "\ud83c\udf4b",
+        description: "Tart, salty, and perfectly balanced — the queen of tequila cocktails.",
+        time: "5 min",
+        servings: 1,
+        strength: "medium",
+        type: "cocktail",
+        spirit: "tequila",
+        matchIngredients: ["tequila", "lime", "agave", "salt", "triple sec", "orange liqueur"],
+        ingredients: [
+            "2 oz blanco tequila",
+            "1 oz fresh lime juice",
+            "0.75 oz agave nectar (or simple syrup)",
+            "0.5 oz triple sec",
+            "Lime wheel for garnish",
+            "Flaky salt for rim"
+        ],
+        instructions: [
+            "Run a lime wedge around the rim of a rocks glass and dip in flaky salt.",
+            "Combine tequila, lime juice, agave, and triple sec in a shaker with ice.",
+            "Shake hard for 15 seconds until the shaker is frosty cold.",
+            "Strain over fresh ice in your salted glass.",
+            "Garnish with a lime wheel."
+        ],
+        tip: "Fresh lime juice is non-negotiable. Bottled lime juice will ruin this drink. Squeeze it yourself — it takes 30 seconds and makes all the difference.",
+        pairsWith: "Street-Style Black Bean Tacos"
+    },
+    {
+        id: 102,
+        name: "Bourbon Old Fashioned",
+        emoji: "\ud83e\udd43",
+        description: "The cocktail that started it all — spirit-forward, aromatic, timeless.",
+        time: "3 min",
+        servings: 1,
+        strength: "strong",
+        type: "cocktail",
+        spirit: "bourbon",
+        matchIngredients: ["bourbon", "whiskey", "bitters", "orange", "sugar", "cherry"],
+        ingredients: [
+            "2.5 oz bourbon (or rye whiskey)",
+            "1 sugar cube (or 0.5 oz simple syrup)",
+            "3 dashes Angostura bitters",
+            "1 dash orange bitters",
+            "Orange peel",
+            "Luxardo cherry (optional)"
+        ],
+        instructions: [
+            "Place the sugar cube in a rocks glass. Add bitters and a splash of water. Muddle until dissolved.",
+            "Add one large ice cube (or a few regular cubes).",
+            "Pour in the bourbon and stir gently for 20-30 seconds.",
+            "Express an orange peel over the drink by holding it over the glass and giving it a firm twist. Drop it in.",
+            "Garnish with a cherry if you like."
+        ],
+        tip: "Use one large ice cube instead of small ones. It melts slower, so your drink stays strong and cold without getting watered down.",
+        pairsWith: "Classic Smash Burgers"
+    },
+    {
+        id: 103,
+        name: "Spicy Paloma",
+        emoji: "\ud83c\udf36\ufe0f",
+        description: "Grapefruit and tequila with a jalape\u00f1o kick — like a margarita's edgier cousin.",
+        time: "5 min",
+        servings: 1,
+        strength: "medium",
+        type: "cocktail",
+        spirit: "tequila",
+        matchIngredients: ["tequila", "grapefruit", "lime", "jalape\u00f1o", "soda", "salt"],
+        ingredients: [
+            "2 oz blanco tequila",
+            "3 oz fresh grapefruit juice",
+            "0.5 oz fresh lime juice",
+            "0.5 oz agave nectar",
+            "2-3 jalape\u00f1o slices",
+            "Splash of club soda",
+            "Tajin or chili salt for rim"
+        ],
+        instructions: [
+            "Muddle 2 jalape\u00f1o slices in the bottom of a shaker.",
+            "Add tequila, grapefruit juice, lime juice, and agave with ice.",
+            "Shake well for 10 seconds.",
+            "Rim a tall glass with Tajin or chili salt. Fill with fresh ice.",
+            "Strain the cocktail into the glass and top with a splash of club soda.",
+            "Garnish with a jalape\u00f1o slice and a grapefruit wedge."
+        ],
+        tip: "Control the heat: for mild spice, just muddle the jalape\u00f1o flesh. For serious heat, include the seeds and ribs.",
+        pairsWith: "Loaded Sweet Potato Nachos"
+    },
+    {
+        id: 104,
+        name: "Cucumber Gin & Tonic",
+        emoji: "\ud83e\udd52",
+        description: "Crisp, botanical, and refreshing — the elegant garden party classic, elevated.",
+        time: "3 min",
+        servings: 1,
+        strength: "medium",
+        type: "cocktail",
+        spirit: "gin",
+        matchIngredients: ["gin", "tonic", "cucumber", "lime", "mint", "juniper"],
+        ingredients: [
+            "2 oz London dry gin",
+            "4 oz premium tonic water",
+            "3 thin cucumber slices",
+            "1 lime wheel",
+            "Fresh mint sprig",
+            "Cracked black pepper (optional)"
+        ],
+        instructions: [
+            "Place 2 cucumber slices in the bottom of a large wine glass or copa glass.",
+            "Fill the glass with good ice (as much as will fit).",
+            "Pour gin over the ice.",
+            "Slowly pour tonic down the side of the glass (don't stir — you'll lose the bubbles).",
+            "Garnish with remaining cucumber slice, lime wheel, and mint sprig.",
+            "Optional: a crack of black pepper on top for an extra aromatic hit."
+        ],
+        tip: "The tonic matters more than the gin. A cheap tonic will ruin an expensive gin. Fever-Tree or Q Tonic are worth the extra dollar.",
+        pairsWith: "Sheet Pan Lemon Herb Salmon"
+    },
+    {
+        id: 105,
+        name: "Pi\u00f1a Colada",
+        emoji: "\ud83c\udf4d",
+        description: "Creamy coconut and pineapple blended with rum — instant vacation in a glass.",
+        time: "5 min",
+        servings: 1,
+        strength: "medium",
+        type: "frozen",
+        spirit: "rum",
+        matchIngredients: ["rum", "coconut", "coconut cream", "pineapple", "cream of coconut"],
+        ingredients: [
+            "2 oz white rum",
+            "3 oz pineapple juice",
+            "1.5 oz cream of coconut (Coco Lopez)",
+            "1 cup ice",
+            "Pineapple wedge for garnish",
+            "Maraschino cherry"
+        ],
+        instructions: [
+            "Add rum, pineapple juice, cream of coconut, and ice to a blender.",
+            "Blend on high until smooth and frothy (about 20 seconds).",
+            "Pour into a hurricane glass or any tall glass.",
+            "Garnish with a pineapple wedge and cherry.",
+            "Serve with a straw and zero regrets."
+        ],
+        tip: "Cream of coconut (sweetened, like Coco Lopez) is NOT the same as coconut cream or coconut milk. This is the secret to a real pi\u00f1a colada.",
+        pairsWith: "Thai Coconut Curry Soup"
+    },
+    {
+        id: 106,
+        name: "Moscow Mule",
+        emoji: "\ud83e\udd4a",
+        description: "Vodka, ginger beer, and lime — fizzy, snappy, and perfect in a copper mug.",
+        time: "3 min",
+        servings: 1,
+        strength: "medium",
+        type: "cocktail",
+        spirit: "vodka",
+        matchIngredients: ["vodka", "ginger beer", "ginger", "lime", "mint"],
+        ingredients: [
+            "2 oz vodka",
+            "4 oz ginger beer (not ginger ale!)",
+            "0.5 oz fresh lime juice",
+            "Lime wheel for garnish",
+            "Fresh mint sprig"
+        ],
+        instructions: [
+            "Fill a copper mug (or any glass) with ice.",
+            "Pour in vodka and lime juice.",
+            "Top with ginger beer.",
+            "Give it one gentle stir to combine.",
+            "Garnish with a lime wheel and a mint sprig."
+        ],
+        tip: "Ginger beer and ginger ale are NOT the same. Ginger beer is spicier, less sweet, and has actual ginger bite. That's what makes this drink.",
+        pairsWith: "Honey Garlic Chicken Stir Fry"
+    },
+    {
+        id: 107,
+        name: "Espresso Martini",
+        emoji: "\u2615",
+        description: "Coffee meets cocktail — rich, frothy, and guaranteed to keep the party going.",
+        time: "5 min",
+        servings: 1,
+        strength: "strong",
+        type: "cocktail",
+        spirit: "vodka",
+        matchIngredients: ["vodka", "espresso", "coffee", "kahlua", "coffee liqueur"],
+        ingredients: [
+            "2 oz vodka",
+            "1 oz fresh espresso (cooled slightly)",
+            "0.75 oz coffee liqueur (Kahlua)",
+            "0.5 oz simple syrup",
+            "3 coffee beans for garnish"
+        ],
+        instructions: [
+            "Pull a fresh shot of espresso and let it cool for 1-2 minutes (hot espresso will melt the ice too fast).",
+            "Add vodka, espresso, coffee liqueur, and simple syrup to a shaker with ice.",
+            "Shake HARD for 20 seconds — you want a thick, foamy top.",
+            "Double strain into a chilled coupe or martini glass.",
+            "Garnish with 3 coffee beans on top of the foam."
+        ],
+        tip: "The vigorous shake is everything. The natural oils in espresso create that beautiful crema-like foam on top, but only if you really commit to the shake.",
+        pairsWith: "Creamy Tuscan Pasta"
+    },
+    {
+        id: 108,
+        name: "Watermelon Mint Cooler",
+        emoji: "\ud83c\udf49",
+        description: "Fresh watermelon, lime, and mint — all the summer vibes, no alcohol needed.",
+        time: "5 min",
+        servings: 2,
+        strength: "none",
+        type: "mocktail",
+        spirit: "",
+        matchIngredients: ["watermelon", "mint", "lime", "sparkling water", "fruit", "agave"],
+        ingredients: [
+            "2 cups fresh watermelon, cubed",
+            "6-8 fresh mint leaves",
+            "1 oz fresh lime juice",
+            "0.5 oz agave nectar",
+            "Sparkling water",
+            "Watermelon slice and mint for garnish"
+        ],
+        instructions: [
+            "Blend watermelon until smooth. Strain through a fine mesh strainer to remove pulp (optional).",
+            "Muddle mint leaves gently with lime juice and agave in the bottom of a glass.",
+            "Fill the glass with ice.",
+            "Pour watermelon juice over the ice, filling about 2/3 of the glass.",
+            "Top with sparkling water and stir gently.",
+            "Garnish with a small watermelon slice and a mint sprig."
+        ],
+        tip: "Freeze watermelon cubes ahead of time and use them as ice — your drink stays cold without getting diluted.",
+        pairsWith: "Mediterranean Grain Bowl"
+    },
+    {
+        id: 109,
+        name: "Aperol Spritz",
+        emoji: "\ud83c\udf4a",
+        description: "Bitter, bubbly, and bright orange — the Italian aperitivo that conquered the world.",
+        time: "2 min",
+        servings: 1,
+        strength: "light",
+        type: "cocktail",
+        spirit: "",
+        matchIngredients: ["aperol", "prosecco", "sparkling", "orange", "soda"],
+        ingredients: [
+            "3 oz Aperol",
+            "3 oz Prosecco",
+            "1 oz club soda",
+            "Orange slice for garnish",
+            "Ice (lots of it)"
+        ],
+        instructions: [
+            "Fill a large wine glass with ice.",
+            "Pour in the Aperol.",
+            "Add the Prosecco.",
+            "Top with a splash of club soda.",
+            "Garnish with an orange slice.",
+            "Do NOT stir — let the layers settle naturally."
+        ],
+        tip: "The ratio is 3-3-1 (Aperol-Prosecco-Soda). Many places over-pour the Aperol and it gets too bitter. Keep it balanced.",
+        pairsWith: "Creamy Tuscan Pasta"
+    },
+    {
+        id: 110,
+        name: "Texas Ranch Water",
+        emoji: "\ud83e\udd20",
+        description: "Tequila, Topo Chico, and lime — the unofficial drink of Texas. Simple. Perfect.",
+        time: "2 min",
+        servings: 1,
+        strength: "medium",
+        type: "cocktail",
+        spirit: "tequila",
+        matchIngredients: ["tequila", "topo chico", "sparkling water", "lime"],
+        ingredients: [
+            "2 oz blanco tequila",
+            "1 oz fresh lime juice",
+            "Topo Chico (or any good mineral water)",
+            "Lime wedge for garnish",
+            "Pinch of salt (optional)"
+        ],
+        instructions: [
+            "Fill a tall glass (or mason jar, this is Texas) with ice.",
+            "Pour in tequila and fresh lime juice.",
+            "Top with ice-cold Topo Chico.",
+            "Give it one quick stir.",
+            "Squeeze a lime wedge on top and drop it in.",
+            "Optional: add a pinch of salt to enhance everything."
+        ],
+        tip: "This MUST be made with Topo Chico. The minerality is different from regular sparkling water. Trust the Texans on this one.",
+        pairsWith: "Street-Style Black Bean Tacos"
+    },
+    {
+        id: 111,
+        name: "Lavender Honey Lemonade",
+        emoji: "\ud83d\udc9c",
+        description: "Floral, sweet, and utterly refreshing — fancy lemonade that looks as good as it tastes.",
+        time: "10 min",
+        servings: 4,
+        strength: "none",
+        type: "mocktail",
+        spirit: "",
+        matchIngredients: ["lemon", "honey", "lavender", "sparkling water", "fruit"],
+        ingredients: [
+            "1 cup fresh lemon juice (about 6 lemons)",
+            "3 tbsp honey",
+            "1 tbsp dried culinary lavender",
+            "3 cups cold water",
+            "Sparkling water (optional, for fizz)",
+            "Lemon slices and lavender sprigs for garnish"
+        ],
+        instructions: [
+            "Make lavender honey: heat honey with 2 tbsp water and the dried lavender in a small saucepan until warm. Let steep 5 minutes, then strain.",
+            "In a pitcher, combine lemon juice, lavender honey, and cold water.",
+            "Stir well and taste — add more honey if needed.",
+            "Serve over ice in tall glasses.",
+            "Top each glass with a splash of sparkling water if you want fizz.",
+            "Garnish with lemon slices and a small lavender sprig."
+        ],
+        tip: "Use culinary lavender, not the decorative kind. A little goes a long way — too much and it'll taste like soap.",
+        pairsWith: "Mediterranean Grain Bowl"
+    },
+    {
+        id: 112,
+        name: "Dark & Stormy",
+        emoji: "\u26c8\ufe0f",
+        description: "Dark rum floated over spicy ginger beer — moody, bold, and deceptively easy.",
+        time: "3 min",
+        servings: 1,
+        strength: "strong",
+        type: "cocktail",
+        spirit: "rum",
+        matchIngredients: ["rum", "dark rum", "ginger beer", "lime"],
+        ingredients: [
+            "2 oz dark rum (Goslings is traditional)",
+            "4 oz ginger beer",
+            "0.5 oz fresh lime juice",
+            "Lime wedge for garnish"
+        ],
+        instructions: [
+            "Fill a highball glass with ice.",
+            "Pour ginger beer and lime juice over the ice.",
+            "Slowly float dark rum over the top by pouring over the back of a bar spoon.",
+            "The rum should sit on top, creating the 'stormy' look.",
+            "Garnish with a lime wedge. Stir before drinking (or don't — your call)."
+        ],
+        tip: "The float is what makes this drink photogenic. Pour the rum slowly over the back of a spoon held just above the ginger beer surface.",
+        pairsWith: "Spicy Garlic Shrimp with Zoodles"
+    }
+];
+
 // ─── Mock Meal Plan Data ─────────────────────────────────────────────
 const MOCK_MEAL_PLANS = {
-    Monday: { breakfast: "Avocado Toast with Poached Eggs", lunch: "Mediterranean Grain Bowl", dinner: "Honey Garlic Chicken Stir Fry" },
-    Tuesday: { breakfast: "Greek Yogurt Parfait", lunch: "Street-Style Black Bean Tacos", dinner: "Creamy Tuscan Pasta" },
-    Wednesday: { breakfast: "Smoothie Bowl", lunch: "Thai Coconut Curry Soup", dinner: "Sheet Pan Lemon Herb Salmon" },
-    Thursday: { breakfast: "Oatmeal with Berries", lunch: "Classic Smash Burgers", dinner: "One-Pan Garlic Butter Chicken & Rice" },
-    Friday: { breakfast: "Breakfast Tacos", lunch: "Spicy Garlic Shrimp with Zoodles", dinner: "Loaded Sweet Potato Nachos" },
-    Saturday: { breakfast: "Pancakes & Bacon", lunch: "Mediterranean Grain Bowl", dinner: "Thai Coconut Curry Soup" },
-    Sunday: { breakfast: "French Toast", lunch: "Street-Style Black Bean Tacos", dinner: "Honey Garlic Chicken Stir Fry" }
+    Monday: { breakfast: "Avocado Toast with Poached Eggs", lunch: "Mediterranean Grain Bowl", dinner: "Honey Garlic Chicken Stir Fry", drink: "Moscow Mule" },
+    Tuesday: { breakfast: "Greek Yogurt Parfait", lunch: "Street-Style Black Bean Tacos", dinner: "Creamy Tuscan Pasta", drink: "Aperol Spritz" },
+    Wednesday: { breakfast: "Smoothie Bowl", lunch: "Thai Coconut Curry Soup", dinner: "Sheet Pan Lemon Herb Salmon", drink: "Cucumber Gin & Tonic" },
+    Thursday: { breakfast: "Oatmeal with Berries", lunch: "Classic Smash Burgers", dinner: "One-Pan Garlic Butter Chicken & Rice", drink: "Bourbon Old Fashioned" },
+    Friday: { breakfast: "Breakfast Tacos", lunch: "Spicy Garlic Shrimp with Zoodles", dinner: "Loaded Sweet Potato Nachos", drink: "Spicy Paloma" },
+    Saturday: { breakfast: "Pancakes & Bacon", lunch: "Mediterranean Grain Bowl", dinner: "Thai Coconut Curry Soup", drink: "Pi\u00f1a Colada" },
+    Sunday: { breakfast: "French Toast", lunch: "Street-Style Black Bean Tacos", dinner: "Honey Garlic Chicken Stir Fry", drink: "Texas Ranch Water" }
 };
 
 const MOCK_GROCERY_LIST = {
@@ -407,6 +891,15 @@ const MOCK_GROCERY_LIST = {
     ],
     "Bakery": [
         "Brioche buns (4)", "Corn or flour tortillas (8)", "Bread for toast"
+    ],
+    "Bar": [
+        "Blanco tequila (750ml)", "Bourbon (750ml)", "Vodka (750ml)", "London dry gin (750ml)",
+        "White rum (750ml)", "Dark rum (750ml)", "Aperol (750ml)", "Triple sec",
+        "Coffee liqueur (Kahlua)", "Angostura bitters", "Orange bitters",
+        "Topo Chico (6-pack)", "Ginger beer (4-pack)", "Premium tonic water (4-pack)",
+        "Club soda", "Prosecco (1 bottle)", "Limes (bag of 10)", "Lemons (6)",
+        "Fresh mint (2 bunches)", "Agave nectar", "Simple syrup", "Tajin seasoning",
+        "Flaky salt", "Luxardo cherries"
     ]
 };
 
@@ -666,6 +1159,7 @@ function fillDay(day, card) {
         <div class="meal-entry"><span class="meal-label">AM</span> ${meals.breakfast}</div>
         <div class="meal-entry"><span class="meal-label">Lunch</span> ${meals.lunch}</div>
         <div class="meal-entry"><span class="meal-label">PM</span> ${meals.dinner}</div>
+        <div class="meal-entry"><span class="meal-label">Sip</span> ${meals.drink}</div>
     `;
 }
 
@@ -714,6 +1208,178 @@ copyGroceryList.addEventListener('click', () => {
         copyGroceryList.textContent = 'Copied!';
         setTimeout(() => { copyGroceryList.textContent = 'Copy to Clipboard'; }, 2000);
     });
+});
+
+// ─── Drink Finder ───────────────────────────────────────────────────
+const drinkInput = $('#drinkInput');
+const findDrinksBtn = $('#findDrinks');
+const drinkLoading = $('#drinkLoading');
+const drinkResults = $('#drinkResults');
+const drinkCards = $('#drinkCards');
+const drinkDetail = $('#drinkDetail');
+const drinkDetailContent = $('#drinkDetailContent');
+const backToDrinks = $('#backToDrinks');
+
+let currentDrinks = [];
+
+// Quick drink tags
+$$('.drink-tag').forEach(tag => {
+    tag.addEventListener('click', () => {
+        drinkInput.value = tag.dataset.ingredients;
+        drinkInput.focus();
+    });
+});
+
+findDrinksBtn.addEventListener('click', findDrinks);
+drinkInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        findDrinks();
+    }
+});
+
+async function findDrinks() {
+    const ingredients = drinkInput.value.trim();
+    if (!ingredients) {
+        showError('Tell us what you have to work with!');
+        return;
+    }
+
+    show(drinkLoading);
+    hide(drinkResults);
+    hide(drinkDetail);
+    findDrinksBtn.disabled = true;
+
+    try {
+        currentDrinks = await getMockDrinks(ingredients);
+        renderDrinkCards(currentDrinks);
+    } catch (err) {
+        showError(err.message || 'Something went wrong mixing drinks.');
+    } finally {
+        hide(drinkLoading);
+        findDrinksBtn.disabled = false;
+    }
+}
+
+function getMockDrinks(ingredientsStr) {
+    return new Promise((resolve) => {
+        setTimeout(() => {
+            const input = ingredientsStr.toLowerCase().split(/[,\n]+/).map(s => s.trim()).filter(Boolean);
+            const drinkType = $('#drinkTypePref').value;
+            const spirit = $('#spiritPref').value;
+            const strength = $('#strengthPref').value;
+
+            // Check if searching for signatures
+            const wantsSignatures = input.some(i => ['claudtini', 'code', 'antropical', 'cowork', 'signature', 'sip'].includes(i));
+            if (wantsSignatures) {
+                resolve(MOCK_DRINKS.filter(d => d.isSignature));
+                return;
+            }
+
+            let scored = MOCK_DRINKS.map(drink => {
+                const matches = drink.matchIngredients.filter(di =>
+                    input.some(ii => di.includes(ii) || ii.includes(di))
+                );
+                return { ...drink, score: matches.length + (drink.isSignature ? 0.5 : 0) };
+            });
+
+            if (drinkType) {
+                const filtered = scored.filter(d => d.type === drinkType);
+                if (filtered.length > 0) scored = filtered;
+            }
+            if (spirit) {
+                const filtered = scored.filter(d => d.spirit === spirit);
+                if (filtered.length > 0) scored = filtered;
+            }
+            if (strength) {
+                const filtered = scored.filter(d => d.strength === strength);
+                if (filtered.length > 0) scored = filtered;
+            }
+
+            scored.sort((a, b) => b.score - a.score);
+            const results = scored.slice(0, 6);
+
+            if (results[0]?.score === 0) {
+                const shuffled = [...MOCK_DRINKS].sort(() => Math.random() - 0.5);
+                resolve(shuffled.slice(0, 4));
+            } else {
+                resolve(results);
+            }
+        }, 600);
+    });
+}
+
+function renderDrinkCards(drinks) {
+    // Sort so signature drinks appear first
+    const sorted = [...drinks].sort((a, b) => (b.isSignature ? 1 : 0) - (a.isSignature ? 1 : 0));
+    drinkCards.innerHTML = sorted.map((drink, i) => `
+        <div class="drink-card ${drink.isSignature ? 'signature-card' : ''}" data-index="${i}">
+            <span class="emoji">${drink.emoji}</span>
+            <h3>${drink.name}${drink.isSignature ? '<span class="signature-badge">Sip & Claude</span>' : ''}</h3>
+            <p class="description">${drink.description}</p>
+            <div class="drink-meta">
+                <span>\u23f1 ${drink.time}</span>
+                <span><span class="strength-badge strength-${drink.strength}">${drink.isSignature ? 'signature' : drink.strength || 'n/a'}</span></span>
+                <span>${drink.type}</span>
+            </div>
+        </div>
+    `).join('');
+    // Update click handlers to use sorted array
+    currentDrinks = sorted;
+
+    show(drinkResults);
+    drinkResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    $$('.drink-card').forEach(card => {
+        card.addEventListener('click', () => {
+            const index = parseInt(card.dataset.index);
+            showDrinkDetail(drinks[index]);
+        });
+    });
+}
+
+function showDrinkDetail(drink) {
+    hide(drinkResults);
+    show(drinkDetail);
+    drinkDetail.classList.add('drink-detail');
+
+    drinkDetailContent.innerHTML = `
+        <div class="detail-header">
+            <span class="emoji">${drink.emoji}</span>
+            <h2>${drink.name}</h2>
+            <p class="description">${drink.description}</p>
+            <div class="detail-meta">
+                <span class="meta-badge">\u23f1 ${drink.time}</span>
+                <span class="meta-badge">${drink.servings === 1 ? '1 drink' : drink.servings + ' drinks'}</span>
+                <span class="meta-badge"><span class="strength-badge strength-${drink.strength}">${drink.strength}</span></span>
+                <span class="meta-badge">${drink.type}</span>
+                ${drink.spirit ? `<span class="meta-badge">${drink.spirit}</span>` : ''}
+            </div>
+        </div>
+        <div class="detail-columns">
+            <div class="ingredients-list">
+                <h3>What You Need</h3>
+                <ul>
+                    ${drink.ingredients.map(ing => `<li>${ing}</li>`).join('')}
+                </ul>
+            </div>
+            <div class="instructions-list">
+                <h3>How to Make It</h3>
+                <ol>
+                    ${drink.instructions.map(step => `<li>${step}</li>`).join('')}
+                </ol>
+            </div>
+        </div>
+        ${drink.tip ? `<div class="chef-tip"><strong>Bartender's Tip</strong>${drink.tip}</div>` : ''}
+        ${drink.pairsWith ? `<div class="pairing-suggestion"><strong>Pairs great with:</strong> ${drink.pairsWith}</div>` : ''}
+    `;
+
+    drinkDetail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+backToDrinks.addEventListener('click', () => {
+    hide(drinkDetail);
+    show(drinkResults);
 });
 
 // ─── Utilities ───────────────────────────────────────────────────────

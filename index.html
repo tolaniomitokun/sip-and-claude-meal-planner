@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Meal Planner | Sip & Claude</title>
+    <title>AI Meal Planner & Bar | Sip & Claude</title>
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
 </head>
 <body>
     <header>
-        <div class="logo">Sip & Claude <span class="logo-accent">Meal Planner</span></div>
+        <div class="logo">Sip & Claude <span class="logo-accent">Meal Planner & Bar</span></div>
         <div class="mode-toggle">
             <label class="toggle-label">
                 <input type="checkbox" id="apiToggle">
@@ -79,6 +79,72 @@
             <div id="detailContent"></div>
         </section>
 
+        <!-- Drink Finder -->
+        <section class="drinks-section">
+            <div class="section-header-row">
+                <div>
+                    <h2>Now, What Are We Sipping?</h2>
+                    <p class="subtitle">Tell us what's in your bar (or just hit a vibe tag) and we'll mix something up.</p>
+                </div>
+            </div>
+            <div class="input-wrapper">
+                <textarea id="drinkInput" placeholder="e.g. vodka, lime, ginger beer, mint..." rows="2"></textarea>
+                <div class="input-controls">
+                    <div class="quick-tags">
+                        <button class="drink-tag" data-ingredients="tequila, lime, agave, salt">Margarita Vibes</button>
+                        <button class="drink-tag" data-ingredients="bourbon, bitters, orange, sugar">Old Fashioned</button>
+                        <button class="drink-tag" data-ingredients="gin, tonic, cucumber, lime">G&T Time</button>
+                        <button class="drink-tag" data-ingredients="rum, coconut cream, pineapple">Tropical</button>
+                        <button class="drink-tag" data-ingredients="sparkling water, fruit, mint">Mocktail</button>
+                        <button class="drink-tag drink-tag-signature" data-ingredients="claudtini, code, antropical, cowork">Sip & Claude Signatures</button>
+                    </div>
+                    <button id="findDrinks" class="btn-primary btn-drinks">Mix Me a Drink</button>
+                </div>
+            </div>
+            <div class="preferences">
+                <select id="drinkTypePref">
+                    <option value="">Any Type</option>
+                    <option value="cocktail">Cocktail</option>
+                    <option value="mocktail">Mocktail</option>
+                    <option value="shot">Shot</option>
+                    <option value="frozen">Frozen</option>
+                </select>
+                <select id="spiritPref">
+                    <option value="">Any Spirit</option>
+                    <option value="vodka">Vodka</option>
+                    <option value="tequila">Tequila</option>
+                    <option value="rum">Rum</option>
+                    <option value="gin">Gin</option>
+                    <option value="bourbon">Bourbon / Whiskey</option>
+                </select>
+                <select id="strengthPref">
+                    <option value="">Any Strength</option>
+                    <option value="light">Light</option>
+                    <option value="medium">Medium</option>
+                    <option value="strong">Strong</option>
+                    <option value="none">No Alcohol</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Drink Loading -->
+        <section id="drinkLoading" class="loading hidden">
+            <div class="loader loader-drinks"></div>
+            <p>Shaking up something good...</p>
+        </section>
+
+        <!-- Drink Results -->
+        <section id="drinkResults" class="results hidden">
+            <h2>Drink Ideas</h2>
+            <div id="drinkCards" class="recipe-grid"></div>
+        </section>
+
+        <!-- Drink Detail View -->
+        <section id="drinkDetail" class="recipe-detail hidden">
+            <button id="backToDrinks" class="btn-back">&larr; Back to drinks</button>
+            <div id="drinkDetailContent"></div>
+        </section>
+
         <!-- Meal Planner -->
         <section class="meal-planner-section">
             <h2>Weekly Meal Planner</h2>
@@ -122,7 +188,7 @@
         <p>Built at <strong>Sip & Claude: Dallas</strong> &mdash; March 28, 2026 &mdash; Dream Tacos, Plano TX</p>
     </footer>
 
-    <script src="config.js"></script>
+    <script src="config.js" onerror="window.ANTHROPIC_API_KEY='your-api-key-here'"></script>
     <script src="app.js"></script>
 </body>
 </html>
