@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Meal Planner | Sip & Claude</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="logo">Sip & Claude <span class="logo-accent">Meal Planner</span></div>
+        <div class="mode-toggle">
+            <label class="toggle-label">
+                <input type="checkbox" id="apiToggle">
+                <span class="toggle-slider"></span>
+            </label>
+            <span id="modeLabel" class="mode-text">Mock Mode</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Ingredient Input Section -->
+        <section class="input-section">
+            <h1>What's in your fridge?</h1>
+            <p class="subtitle">Type your ingredients and let AI find the perfect recipe for you.</p>
+            <div class="input-wrapper">
+                <textarea id="ingredientInput" placeholder="e.g. chicken thighs, rice, broccoli, soy sauce, garlic, ginger..." rows="3"></textarea>
+                <div class="input-controls">
+                    <div class="quick-tags">
+                        <button class="tag" data-ingredients="chicken, rice, broccoli, soy sauce">Quick: Stir Fry</button>
+                        <button class="tag" data-ingredients="pasta, tomatoes, garlic, basil, parmesan">Quick: Italian</button>
+                        <button class="tag" data-ingredients="tortillas, black beans, avocado, lime, cilantro, cheese">Quick: Mexican</button>
+                    </div>
+                    <button id="findRecipes" class="btn-primary">Find Recipes</button>
+                </div>
+            </div>
+            <div class="preferences">
+                <select id="dietaryPref">
+                    <option value="">Any Diet</option>
+                    <option value="vegetarian">Vegetarian</option>
+                    <option value="vegan">Vegan</option>
+                    <option value="keto">Keto</option>
+                    <option value="gluten-free">Gluten Free</option>
+                </select>
+                <select id="cuisinePref">
+                    <option value="">Any Cuisine</option>
+                    <option value="asian">Asian</option>
+                    <option value="italian">Italian</option>
+                    <option value="mexican">Mexican</option>
+                    <option value="american">American</option>
+                    <option value="mediterranean">Mediterranean</option>
+                </select>
+                <select id="timePref">
+                    <option value="">Any Time</option>
+                    <option value="15">Under 15 min</option>
+                    <option value="30">Under 30 min</option>
+                    <option value="60">Under 1 hour</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Loading State -->
+        <section id="loading" class="loading hidden">
+            <div class="loader"></div>
+            <p>Finding delicious recipes...</p>
+        </section>
+
+        <!-- Recipe Results -->
+        <section id="results" class="results hidden">
+            <h2>Recipe Ideas</h2>
+            <div id="recipeCards" class="recipe-grid"></div>
+        </section>
+
+        <!-- Recipe Detail View -->
+        <section id="recipeDetail" class="recipe-detail hidden">
+            <button id="backToResults" class="btn-back">&larr; Back to recipes</button>
+            <div id="detailContent"></div>
+        </section>
+
+        <!-- Meal Planner -->
+        <section class="meal-planner-section">
+            <h2>Weekly Meal Planner</h2>
+            <p class="subtitle">Click any day to generate a meal plan based on your preferences.</p>
+            <div id="weekPlanner" class="week-grid">
+                <div class="day-card" data-day="Monday"><h3>Mon</h3><div class="day-meals"><p class="empty-day">Click to plan</p></div></div>
+                <div class="day-card" data-day="Tuesday"><h3>Tue</h3><div class="day-meals"><p class="empty-day">Click to plan</p></div></div>
+                <div class="day-card" data-day="Wednesday"><h3>Wed</h3><div class="day-meals"><p class="empty-day">Click to plan</p></div></div>
+                <div class="day-card" data-day="Thursday"><h3>Thu</h3><div class="day-meals"><p class="empty-day">Click to plan</p></div></div>
+                <div class="day-card" data-day="Friday"><h3>Fri</h3><div class="day-meals"><p class="empty-day">Click to plan</p></div></div>
+                <div class="day-card" data-day="Saturday"><h3>Sat</h3><div class="day-meals"><p class="empty-day">Click to plan</p></div></div>
+                <div class="day-card" data-day="Sunday"><h3>Sun</h3><div class="day-meals"><p class="empty-day">Click to plan</p></div></div>
+            </div>
+            <div class="planner-actions">
+                <button id="fillWeek" class="btn-secondary">Auto-Fill Week</button>
+                <button id="generateGroceryList" class="btn-secondary">Generate Grocery List</button>
+                <button id="clearWeek" class="btn-outline">Clear All</button>
+            </div>
+        </section>
+
+        <!-- Grocery List Modal -->
+        <div id="groceryModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Grocery List</h2>
+                    <button id="closeModal" class="btn-close">&times;</button>
+                </div>
+                <div id="groceryListContent" class="grocery-list"></div>
+                <button id="copyGroceryList" class="btn-primary" style="margin-top:1rem;width:100%">Copy to Clipboard</button>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorBanner" class="error-banner hidden">
+            <p id="errorMessage"></p>
+            <button id="dismissError" class="btn-close-sm">&times;</button>
+        </div>
+    </main>
+
+    <footer>
+        <p>Built at <strong>Sip & Claude: Dallas</strong> &mdash; March 28, 2026 &mdash; Dream Tacos, Plano TX</p>
+    </footer>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
